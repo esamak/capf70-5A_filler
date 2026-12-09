@@ -4628,77 +4628,99 @@
    "label": "Instrument Demo",
    "page": 0,
    "x": 23.64,
-   "y": 700.29
+   "y": 700.29,
+   "w": 33.3,
+   "h": 11.1
   },
   {
    "key": "highPerfDemo",
    "label": "High Performance Demo",
    "page": 0,
    "x": 23.64,
-   "y": 688.29
+   "y": 688.29,
+   "w": 33.3,
+   "h": 11.1
   },
   {
    "key": "complexDemo",
    "label": "Complex Demo",
    "page": 0,
    "x": 23.64,
-   "y": 676.29
+   "y": 676.29,
+   "w": 33.3,
+   "h": 11.1
   },
   {
    "key": "turbo",
    "label": "Turbo Aircraft",
    "page": 0,
    "x": 23.64,
-   "y": 664.29
+   "y": 664.29,
+   "w": 33.3,
+   "h": 11.1
   },
   {
    "key": "g1000Vfr",
    "label": "G1000 VFR",
    "page": 0,
    "x": 206.74,
-   "y": 700.29
+   "y": 700.29,
+   "w": 48.0,
+   "h": 11.1
   },
   {
    "key": "g1000Ifr",
    "label": "G1000 IFR",
    "page": 0,
    "x": 206.74,
-   "y": 688.29
+   "y": 688.29,
+   "w": 48.0,
+   "h": 11.1
   },
   {
    "key": "g1000Ip",
    "label": "G1000 IP",
    "page": 0,
    "x": 206.74,
-   "y": 676.29
+   "y": 676.29,
+   "w": 48.0,
+   "h": 11.1
   },
   {
    "key": "mountain",
    "label": "Mountain Flight",
    "page": 0,
    "x": 206.74,
-   "y": 664.29
+   "y": 664.29,
+   "w": 48.0,
+   "h": 11.1
   },
   {
    "key": "orientation",
    "label": "Orientation Pilot",
    "page": 0,
    "x": 318.14,
-   "y": 700.29
+   "y": 700.29,
+   "w": 31.2,
+   "h": 11.1
   },
   {
    "key": "instructor",
    "label": "Instructor Pilot",
    "page": 0,
    "x": 318.14,
-   "y": 688.29
+   "y": 688.29,
+   "w": 31.2,
+   "h": 11.1
   },
   {
    "key": "checkPilot",
    "label": "Check Pilot",
    "page": 0,
    "x": 318.14,
-   "y": 676.29
+   "y": 676.29,
+   "w": 31.2,
+   "h": 11.1
   }
  ]
 }

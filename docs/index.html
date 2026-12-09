@@ -106,6 +106,8 @@ textarea{min-height:120px;resize:vertical}
 .sig .unsat{display:none;position:absolute;inset:0;align-items:center;justify-content:center;background:#fff;border-radius:8px;color:#0b2a6b;font-weight:700;font-size:20px;letter-spacing:.04em}
 .sig.off .unsat{display:flex}
 .sig.off canvas{pointer-events:none}
+.sig.small{max-width:320px}
+.sig.small canvas{height:96px}
 .sigrow{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:13px;color:var(--muted)}
 
 /* review */
@@ -180,7 +182,7 @@ dialog.ask .choices{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 
   <div class="card">
     <h2>Ops quals endorsements evaluated</h2>
-    <p class="hint" style="margin:0 0 10px">Check each endorsement being evaluated. Its task section opens on the Tasks tab, and your initials print in its box on the form, unless one of its tasks is graded U or the ride is unsatisfactory.</p>
+    <p class="hint" style="margin:0 0 10px">Check each endorsement being evaluated. Its task section opens on the Tasks tab, and the handwritten initials you add on the Certification tab print in its box on the form, unless one of its tasks is graded U or the ride is unsatisfactory.</p>
     <div class="endo" id="endoList"></div>
     <div id="ipcRow" style="display:none;margin-top:12px">
       <label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" data-k="ipcVerbal"> Instrument Demo evaluated verbally after a recent FAA IPC (CAPR 70-1 ¶7.6.3)</label>
@@ -188,8 +190,7 @@ dialog.ask .choices{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
       <p class="hint" id="ipcHint"></p>
     </div>
     <div class="grid" style="margin-top:12px">
-      <label class="f">Evaluator's initials<input type="text" data-k="evalInitials" maxlength="4" autocapitalize="characters" placeholder="e.g. JQP"></label>
-      <label class="f">Other endorsements<input type="text" data-k="otherEndorsements"></label>
+      <label class="f">Other endorsements<input type="text" data-k="otherEndorsements" placeholder="Prints &quot;None&quot; if left blank"></label>
     </div>
   </div>
 </section>
@@ -241,6 +242,11 @@ dialog.ask .choices{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
     <label id="unsatRow" style="display:none;gap:8px;align-items:center;margin-bottom:8px;font-size:14px"><input type="checkbox" data-k="failRide"> Mark the whole ride unsatisfactory instead of signing</label>
     <div class="sig" data-sig="evalSignature"><canvas></canvas><div class="unsat">UNSATISFACTORY</div></div>
     <div class="sigrow"><span id="evalSigHint"></span><button class="btn small" data-clear="evalSignature">Clear</button></div>
+    <div id="initBlock">
+      <h3>Evaluator's initials <span class="tag" data-reqf="evalInitialsSig"></span></h3>
+      <div class="sig small" data-sig="evalInitialsSig"><canvas></canvas><div class="unsat">NO ENDORSEMENTS AWARDED</div></div>
+      <div class="sigrow"><span id="initHint"></span><button class="btn small" data-clear="evalInitialsSig">Clear</button></div>
+    </div>
   </div>
 
   <details class="card">
@@ -4977,77 +4983,99 @@ const LAYOUT = {
    "label": "Instrument Demo",
    "page": 0,
    "x": 23.64,
-   "y": 700.29
+   "y": 700.29,
+   "w": 33.3,
+   "h": 11.1
   },
   {
    "key": "highPerfDemo",
    "label": "High Performance Demo",
    "page": 0,
    "x": 23.64,
-   "y": 688.29
+   "y": 688.29,
+   "w": 33.3,
+   "h": 11.1
   },
   {
    "key": "complexDemo",
    "label": "Complex Demo",
    "page": 0,
    "x": 23.64,
-   "y": 676.29
+   "y": 676.29,
+   "w": 33.3,
+   "h": 11.1
   },
   {
    "key": "turbo",
    "label": "Turbo Aircraft",
    "page": 0,
    "x": 23.64,
-   "y": 664.29
+   "y": 664.29,
+   "w": 33.3,
+   "h": 11.1
   },
   {
    "key": "g1000Vfr",
    "label": "G1000 VFR",
    "page": 0,
    "x": 206.74,
-   "y": 700.29
+   "y": 700.29,
+   "w": 48.0,
+   "h": 11.1
   },
   {
    "key": "g1000Ifr",
    "label": "G1000 IFR",
    "page": 0,
    "x": 206.74,
-   "y": 688.29
+   "y": 688.29,
+   "w": 48.0,
+   "h": 11.1
   },
   {
    "key": "g1000Ip",
    "label": "G1000 IP",
    "page": 0,
    "x": 206.74,
-   "y": 676.29
+   "y": 676.29,
+   "w": 48.0,
+   "h": 11.1
   },
   {
    "key": "mountain",
    "label": "Mountain Flight",
    "page": 0,
    "x": 206.74,
-   "y": 664.29
+   "y": 664.29,
+   "w": 48.0,
+   "h": 11.1
   },
   {
    "key": "orientation",
    "label": "Orientation Pilot",
    "page": 0,
    "x": 318.14,
-   "y": 700.29
+   "y": 700.29,
+   "w": 31.2,
+   "h": 11.1
   },
   {
    "key": "instructor",
    "label": "Instructor Pilot",
    "page": 0,
    "x": 318.14,
-   "y": 688.29
+   "y": 688.29,
+   "w": 31.2,
+   "h": 11.1
   },
   {
    "key": "checkPilot",
    "label": "Check Pilot",
    "page": 0,
    "x": 318.14,
-   "y": 676.29
+   "y": 676.29,
+   "w": 31.2,
+   "h": 11.1
   }
  ]
 };
@@ -5079,7 +5107,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 function blank() {
   return {
     checkType: "annual", failRide: false, ipcVerbal: false, ipcDate: "", date: today(), memberName: "", capId: "", aircraft: "",
-    airplaneClass: "ASEL", sortieTime: "", evalInitials: "", otherEndorsements: "",
+    airplaneClass: "ASEL", sortieTime: "", otherEndorsements: "",
     endorsements: {}, grades: {}, notes: {},
     faaCert: "", medical: "", flightReview: "", cfiExp: "",
     pilotSignDate: today(), qualsToRenew: "", evalCapId: "", extCapId: "",
@@ -5266,15 +5294,18 @@ function missingTasks() {
 }
 // Certification tab. CFI expiration only when Instructor Pilot, Check Pilot or
 // G1000 IP is being evaluated (pass or fail); the evaluator must sign a passed ride.
+const cfiNeeded = () => !!(S.endorsements.instructor || S.endorsements.checkPilot || S.endorsements.g1000Ip);
+const awardsAny = () => LAYOUT.endorsements.some(e => awards(e.key));
 const CERT = [
   ["faaCert", "FAA pilot cert no.", () => true],
   ["medical", "Medical class and issue date", () => true],
   ["flightReview", "Flight review date", () => true],
-  ["cfiExp", "CFI cert expiration date (Instructor Pilot, Check Pilot or G1000 IP endorsement)", () => !!(S.endorsements.instructor || S.endorsements.checkPilot || S.endorsements.g1000Ip)],
+  ["cfiExp", "CFI cert expiration date (Instructor Pilot, Check Pilot or G1000 IP endorsement)", cfiNeeded],
   ["pilotSignDate", "Evaluated pilot's date signed", () => true],
   ["pilotSignature", "Evaluated pilot's signature", () => true],
   ["evalCapId", "Evaluator CAP ID#", () => true],
   ["evalSignature", "Evaluator's signature", () => !rideFailed()],
+  ["evalInitialsSig", "Evaluator's handwritten initials (for the awarded endorsements)", awardsAny],
 ];
 const certFilled = k => !!(k in S ? String(S[k] ?? "").trim() : S.signatures[k]);
 const missingCert = () => CERT.filter(([k, , need]) => need() && !certFilled(k))
@@ -5564,6 +5595,13 @@ function refreshCounts() {
   $$('[data-k="failRide"]').forEach(cb => { cb.checked = failed; cb.disabled = core; });
   $('[data-sig="evalSignature"]').classList.toggle("off", failed);
   $('[data-clear="evalSignature"]').disabled = failed;
+  const anyChecked = LAYOUT.endorsements.some(e => S.endorsements[e.key]);
+  $("#initBlock").style.display = anyChecked ? "" : "none";
+  $('[data-sig="evalInitialsSig"]').classList.toggle("off", anyChecked && !awardsAny());
+  $('[data-clear="evalInitialsSig"]').disabled = !awardsAny();
+  const awarded = LAYOUT.endorsements.filter(e => awards(e.key)).map(e => e.label);
+  $("#initHint").textContent = awarded.length ? `Write your initials once. They print in the box for: ${awarded.join(", ")}.` : "";
+  $('[data-k="cfiExp"]').placeholder = cfiNeeded() ? "e.g. 31 Dec 2026" : 'Prints "N/A" if left blank';
   const debrief = missingDebrief();
   $("#debriefNeed").innerHTML = debrief.map(m => `<li class="bad" data-go="${m.id}">${esc(m.msg)}</li>`).join("");
   $$("#debriefNeed [data-go]").forEach(li => li.onclick = () => go(li.dataset.go));
@@ -5583,7 +5621,6 @@ function renderReview() {
   const issues = [];
   const req = [["memberName", "Member's name"], ["capId", "CAP ID"], ["date", "Date of evaluation"], ["aircraft", "Aircraft make and model"], ["sortieTime", "Sortie flight time"]];
   for (const [k, l] of req) if (!String(S[k]).trim()) issues.push(["warn", `${l} is blank.`]);
-  if (LAYOUT.endorsements.some(e => awards(e.key)) && !S.evalInitials.trim()) issues.push(["warn", "Endorsements are checked but the evaluator's initials are blank, so the endorsement boxes will print empty."]);
   const missing = missingRequired();
   const failed = rideFailed(), allU = LAYOUT.tasks.filter(isU), status = [];
   if (failed) {
@@ -5680,12 +5717,16 @@ async function buildPdf() {
   text("aircraft", S.aircraft);
   text("airplaneClass", S.airplaneClass);
   text("sortieTime", S.sortieTime);
-  if (!failed) text("otherEndorsements", S.otherEndorsements);
-  const ini = clean(S.evalInitials).trim().toUpperCase();
-  if (ini) for (const e of LAYOUT.endorsements) {
-    if (!awards(e.key)) continue;
-    const size = 9, w = reg.widthOfTextAtSize(ini, size);
-    pages[e.page].drawText(ini, { x: e.x - w / 2, y: e.y - 3.2, size, font: reg, color: ink });
+  text("otherEndorsements", (!failed && S.otherEndorsements.trim()) || "None");
+  // Handwritten initials, scaled into each awarded endorsement's box.
+  if (awardsAny() && S.signatures.evalInitialsSig) {
+    const img = await doc.embedPng(await trimSig(S.signatures.evalInitialsSig));
+    for (const e of LAYOUT.endorsements) {
+      if (!awards(e.key)) continue;
+      const pad = 1, sc = Math.min((e.w - 2 * pad) / img.width, (e.h - 2 * pad) / img.height);
+      const w = img.width * sc, h = img.height * sc;
+      pages[e.page].drawImage(img, { x: e.x - w / 2, y: e.y - h / 2, width: w, height: h });
+    }
   }
 
   // Grades
@@ -5699,7 +5740,7 @@ async function buildPdf() {
   text("faaCert", S.faaCert);
   text("medical", S.medical);
   text("flightReview", S.flightReview);
-  text("cfiExp", S.cfiExp);
+  text("cfiExp", S.cfiExp.trim() || (cfiNeeded() ? "" : "N/A"));
   {
     const q = failed ? "" : clean(S.qualsToRenew).trim();
     if (q) {
@@ -5821,7 +5862,7 @@ $("#importFile").onchange = async e => {
 };
 $("#newBtn").onclick = () => {
   if (!confirm("Clear this evaluation and start a new one? Save a draft file first if you need to keep it.")) return;
-  const keep = { evalInitials: S.evalInitials, evalCapId: S.evalCapId };
+  const keep = { evalCapId: S.evalCapId };
   S = Object.assign(blank(), keep); init(); save(); show("info"); toast("New evaluation started");
 };
 

@@ -89,7 +89,7 @@ SIGNATURES = {
     "extSignature":   (2, (360, 359, 505, 381.5)),
 }
 COMMENTS = (2, (22, 400, 586, 694))
-# Ops Quals endorsement initial boxes: centre x, centre y.
+# Ops Quals endorsement initial boxes: centre x, centre y (inner size per column below).
 ENDORSEMENTS = [
     ("instrumentDemo", "Instrument Demo", 35.6, 103.7),
     ("highPerfDemo", "High Performance Demo", 35.6, 115.7),
@@ -103,6 +103,9 @@ ENDORSEMENTS = [
     ("instructor", "Instructor Pilot", 330.1, 115.7),
     ("checkPilot", "Check Pilot", 330.1, 127.7),
 ]
+# Inner width of each column's initials boxes (between the printed rules), and their height.
+INITIAL_BOX_W = {35.6: 33.3, 218.7: 48.0, 330.1: 31.2}
+INITIAL_BOX_H = 11.1
 
 
 def main(src, dst):
@@ -225,7 +228,8 @@ def main(src, dst):
                      "y0": to_pdf(doc[COMMENTS[0]], COMMENTS[1][0], COMMENTS[1][3])[1],
                      "x1": to_pdf(doc[COMMENTS[0]], COMMENTS[1][2], COMMENTS[1][1])[0],
                      "y1": to_pdf(doc[COMMENTS[0]], COMMENTS[1][2], COMMENTS[1][1])[1]},
-        "endorsements": [{"key": k, "label": lbl, "page": 0, "x": to_pdf(doc[0], x, y)[0], "y": to_pdf(doc[0], x, y)[1]}
+        "endorsements": [{"key": k, "label": lbl, "page": 0, "x": to_pdf(doc[0], x, y)[0], "y": to_pdf(doc[0], x, y)[1],
+                          "w": INITIAL_BOX_W[x], "h": INITIAL_BOX_H}
                          for k, lbl, x, y in ENDORSEMENTS],
     }
     with open(dst, "w") as f:
