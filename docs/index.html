@@ -106,6 +106,8 @@ textarea{min-height:120px;resize:vertical}
 .sig .unsat{display:none;position:absolute;inset:0;align-items:center;justify-content:center;background:#fff;border-radius:8px;color:#0b2a6b;font-weight:700;font-size:20px;letter-spacing:.04em}
 .sig.off .unsat{display:flex}
 .sig.off canvas{pointer-events:none}
+.why{display:block;color:var(--bad);font-size:13px}
+.why:empty{display:none}
 .sig.small{max-width:320px}
 .sig.small canvas{height:96px}
 .sigrow{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:13px;color:var(--muted)}
@@ -239,7 +241,7 @@ dialog.ask .choices{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
       <label class="f"><span>Evaluator CAP ID# <span class="tag" data-reqf="evalCapId"></span></span><input type="text" data-k="evalCapId" inputmode="numeric"></label>
     </div>
     <h3>CAP CP / evaluator's signature <span class="tag" data-reqf="evalSignature"></span></h3>
-    <label id="unsatRow" style="display:none;gap:8px;align-items:center;margin-bottom:8px;font-size:14px"><input type="checkbox" data-k="failRide"> Mark the whole ride unsatisfactory instead of signing</label>
+    <label id="unsatRow" style="display:none;gap:8px;align-items:center;margin-bottom:8px;font-size:14px"><input type="checkbox" data-k="failRide"> <span>Mark the whole ride unsatisfactory instead of signing <span class="why"></span></span></label>
     <div class="sig" data-sig="evalSignature"><canvas></canvas><div class="unsat">UNSATISFACTORY</div></div>
     <div class="sigrow"><span id="evalSigHint"></span><button class="btn small" data-clear="evalSignature">Clear</button></div>
     <div id="initBlock">
@@ -273,7 +275,7 @@ dialog.ask .choices{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
   <div class="card">
     <h2>Summary</h2>
     <div class="summary" id="summary"></div>
-    <label style="display:flex;gap:8px;align-items:center;margin-bottom:12px;font-size:14px"><input type="checkbox" data-k="failRide"> Whole ride unsatisfactory (check pilot's judgment)</label>
+    <label style="display:flex;gap:8px;align-items:center;margin-bottom:12px;font-size:14px"><input type="checkbox" data-k="failRide"> <span>Whole ride unsatisfactory (check pilot's judgment) <span class="why"></span></span></label>
     <ul class="issues" id="issues"></ul>
   </div>
   <div class="card">
@@ -5193,6 +5195,7 @@ function bindFields() {
       else if (el.type === "checkbox") S[k] = el.checked;
       else S[k] = el.value;
       if (k === "comments" || k === "includeNotes") fitComments();
+      if (k === "failRide" && coreFailed()) toast("A U in Section 1 or 2 fails the whole ride. Change that grade to undo it.");
       save();
       if (k === "failRide") renderReview();
     };
@@ -5605,7 +5608,14 @@ function refreshCounts() {
     : "Required for a passed evaluation.";
   sigHint.style.color = choice ? "var(--warn)" : "";
   $("#unsatRow").style.display = failed || endoFailure() ? "flex" : "none";
-  $$('[data-k="failRide"]').forEach(cb => { cb.checked = failed; cb.disabled = core; });
+  // Locked on by a U in Section 1 or 2. Not `disabled`: Chromium (Chrome, Brave, Edge)
+  // draws a disabled checked box as a plain grey square that looks unchecked.
+  const coreIds = LAYOUT.tasks.filter(t => !AREA_ENDO[roman(t)] && isU(t)).map(t => t.id).join(", ");
+  $$('[data-k="failRide"]').forEach(cb => {
+    cb.checked = failed;
+    cb.setAttribute("aria-disabled", core);
+    $(".why", cb.closest("label")).textContent = core ? `Set by the U in ${coreIds}. Change that grade to undo it.` : "";
+  });
   $('[data-sig="evalSignature"]').classList.toggle("off", failed);
   $('[data-clear="evalSignature"]').disabled = failed;
   const anyChecked = LAYOUT.endorsements.some(e => S.endorsements[e.key]);

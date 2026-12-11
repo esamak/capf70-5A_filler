@@ -53,4 +53,10 @@ python3 tools/build.py
 .venv/bin/python tests/test_app.py
 ```
 
+To run the same checks in Chromium (Chrome, Brave, Edge), install it once with `.venv/bin/python -m playwright install chromium`, then:
+
+```bash
+.venv/bin/python tests/test_app.py --chromium
+```
+
 If CAP issues a new edition of the form, replace `form/CAPF_70-5A.pdf`, re-run the extractor, and check its output. Header/certification field positions are hand-measured constants in `extract_layout.py` (`TEXT_FIELDS`, `SIGNATURES`, `ENDORSEMENTS`).

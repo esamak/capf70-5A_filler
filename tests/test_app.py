@@ -5,6 +5,7 @@ PDFs it generates. Run after `python3 tools/build.py`:
 
     .venv/bin/pip install pymupdf playwright && .venv/bin/python -m playwright install webkit
     .venv/bin/python tests/test_app.py          # add --shots DIR to save screenshots
+    .venv/bin/python tests/test_app.py --chromium   # Chrome / Brave / Edge (playwright install chromium)
 """
 import base64
 import functools
@@ -116,8 +117,12 @@ def main():
     url = f"http://127.0.0.1:{srv.server_port}/"
 
     with sync_playwright() as p:
-        b = p.webkit.launch()
-        ctx = b.new_context(**p.devices["iPhone 13"], accept_downloads=True)
+        if "--chromium" in sys.argv:  # Chrome, Brave, Edge
+            b = p.chromium.launch()
+            ctx = b.new_context(**p.devices["Pixel 7"], accept_downloads=True)
+        else:  # Safari
+            b = p.webkit.launch()
+            ctx = b.new_context(**p.devices["iPhone 13"], accept_downloads=True)
         pg = ctx.new_page()
         errors = []
         pg.on("pageerror", lambda e: errors.append(str(e)))
@@ -294,7 +299,24 @@ def main():
         pg.uncheck(un)
         st({}, [], {"I.A": "U"})
         tab("cert")
-        ck("Section 1 U: box checked and locked", pg.is_checked(un) and pg.is_disabled(un) and pg.is_disabled(rv))
+        ck("Section 1 U: box checked, says why", pg.is_checked(un) and pg.is_checked(rv) and "Set by the U in I.A" in pg.inner_text("#unsatRow")
+           and pg.get_attribute(rv, "aria-disabled") == "true")
+        pg.click(un, force=True)  # a real tap works; Playwright won't click aria-disabled
+        ck("  tapping it keeps it checked and explains", pg.is_checked(un) and pg.is_checked(rv) and pg.evaluate("__capf.rideFailed()")
+           and "Change that grade" in pg.inner_text("#toast"))
+        tab("review")
+        pg.click(rv, force=True)
+        ck("  same on the Review tab", pg.is_checked(rv) and "Set by the U in I.A" in pg.inner_text("#view-review"))
+        st({}, [], {"I.A": "Q"})
+        tab("review")
+        ck("  clearing the U unchecks it and removes the note", not pg.is_checked(rv) and pg.get_attribute(rv, "aria-disabled") == "false"
+           and "Set by the U" not in pg.inner_text("#view-review"))
+        st({}, ["g1000Vfr"], {**FULL, "XIV.L": "U"})
+        tab("review")
+        pg.click(rv)
+        ck("judgment box checks by tapping", pg.is_checked(rv) and pg.evaluate("__capf.state.failRide"))
+        pg.click(rv)
+        ck("  and unchecks by tapping", not pg.is_checked(rv) and not pg.evaluate("__capf.state.failRide"))
 
         downloads = []
         pg.on("download", lambda d: downloads.append(d))
