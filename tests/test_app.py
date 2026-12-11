@@ -328,6 +328,8 @@ def main():
         pg.reload()
         pg.wait_for_timeout(600)
         ck("a tap survives an immediate reload", pg.evaluate("__capf.state.grades['IV.A']") == "Q")
+        opts = pg.evaluate("[...document.querySelectorAll('#aclist option')].map(o => o.value)")
+        ck("aircraft list includes T182 and T206, with G1000", all(a in opts for a in ("Cessna T182", "Cessna T182 G1000", "Cessna T206", "Cessna T206 G1000")), opts)
         ck("no horizontal scroll", pg.evaluate("document.scrollingElement.scrollWidth <= innerWidth"))
         ck("no page errors", not errors, errors)
         b.close()
