@@ -5108,7 +5108,7 @@ function blank() {
   return {
     checkType: "annual", failRide: false, ipcVerbal: false, ipcDate: "", date: today(), memberName: "", capId: "", aircraft: "",
     airplaneClass: "ASEL", sortieTime: "", otherEndorsements: "",
-    endorsements: {}, grades: {}, notes: {},
+    endorsements: {}, grades: {}, notes: {}, parked: {},
     faaCert: "", medical: "", flightReview: "", cfiExp: "",
     pilotSignDate: today(), qualsToRenew: "", evalCapId: "", extCapId: "",
     comments: "", includeNotes: true, signatures: {},
@@ -5403,6 +5403,7 @@ function renderTasks() {
   }
 }
 
+const NOTE_GRADES = ["QT", "U"];
 function taskRow(t) {
   const row = document.createElement("div");
   const live = applies(t), req = isRequired(t);
@@ -5411,7 +5412,7 @@ function taskRow(t) {
   const only = t.only ? ` <span class="tag">${t.only} only</span>` : "";
   const usable = g => t.allowed.includes(g) && !(req && g === "NP");
   row.innerHTML = `<div class="nm"><span class="id">${t.id}</span>${req ? `<i>${esc(t.name)}</i> <span class="tag" data-req></span>` : esc(t.name)}${only}
-      ${live ? `<div><button class="notebtn">${S.notes[t.id] ? "Edit note" : "+ Note"}</button></div>` : ""}</div>
+      ${live ? `<div><button class="notebtn"></button></div>` : ""}</div>
     <div class="grades">${GRADES.map(g => `<button data-g="${g}" class="${usable(g) ? "" : "na"}" ${usable(g) ? "" : 'tabindex="-1" aria-hidden="true"'} ${live ? "" : "disabled"}>${g}</button>`).join("")}</div>`;
   function paint() {
     const cur = gradeOf(t);
@@ -5426,9 +5427,17 @@ function taskRow(t) {
   if (!live) return row;
   $$(".grades button", row).forEach(b => b.onclick = () => {
     if (b.classList.contains("na")) return;
-    const g = b.dataset.g, before = failState();
+    const g = b.dataset.g, before = failState(), prev = S.grades[t.id];
     if (S.grades[t.id] === g) delete S.grades[t.id]; else S.grades[t.id] = g;
-    const wantNote = (g === "U" || g === "QT") && S.grades[t.id] === g && !S.notes[t.id];
+    // The note box shows while the grade is QT or U, and closes for any other grade.
+    // Its text is kept, behind the "Edit note" button.
+    const wantNote = NOTE_GRADES.includes(S.grades[t.id]);
+    if (!wantNote) $(".note", row)?.remove();
+    // A note left behind by moving off QT/U is kept but not printed ("parked")
+    // until the task is graded QT or U again, or the note is edited.
+    if (wantNote) delete S.parked[t.id];
+    else if (S.notes[t.id] && NOTE_GRADES.includes(prev)) S.parked[t.id] = true;
+    noteLabel();
     save();
     if (failState() !== before) {
       // A failure (or undoing one) changes which other tasks are required.
@@ -5444,6 +5453,10 @@ function taskRow(t) {
     $(".meta", sec).textContent = secMeta(LAYOUT.tasks.filter(x => x.section === sec.dataset.sec));
   });
   const nb = $(".notebtn", row);
+  function noteLabel() {
+    if (nb) nb.textContent = !S.notes[t.id] ? "+ Note" : S.parked[t.id] ? "Edit note (not printed)" : "Edit note";
+  }
+  noteLabel();
   function openNote() {
     if ($(".note", row)) { $(".note textarea", row).focus(); return; }
     const n = document.createElement("div");
@@ -5451,12 +5464,12 @@ function taskRow(t) {
     n.innerHTML = `<textarea placeholder="Note for ${t.id} (printed in Comments)"></textarea>`;
     const ta = $("textarea", n);
     ta.value = S.notes[t.id] || "";
-    ta.oninput = () => { if (ta.value.trim()) S.notes[t.id] = ta.value; else delete S.notes[t.id]; nb.textContent = S.notes[t.id] ? "Edit note" : "+ Note"; save(); };
+    ta.oninput = () => { if (ta.value.trim()) S.notes[t.id] = ta.value; else delete S.notes[t.id]; delete S.parked[t.id]; noteLabel(); save(); };
     row.appendChild(n); ta.focus();
   }
   nb.onclick = openNote;
-  if (S.notes[t.id]) {
-    nb.onclick(); // show existing notes inline
+  if (S.notes[t.id] && NOTE_GRADES.includes(S.grades[t.id])) {
+    nb.onclick(); // show existing QT / U notes inline
     $(".note textarea", row).blur();
   }
   return row;
@@ -5509,7 +5522,7 @@ window.addEventListener("resize", () => { if (view === "cert") sizeSigs(); });
 /* ---------- comments composition ---------- */
 function commentText() {
   const parts = [];
-  const notes = pick => LAYOUT.tasks.filter(t => applies(t) && S.notes[t.id]?.trim() && pick(t))
+  const notes = pick => LAYOUT.tasks.filter(t => applies(t) && S.notes[t.id]?.trim() && !S.parked[t.id] && pick(t))
     .map(t => `${t.id} ${t.name} (${printGrade(t)}): ${S.notes[t.id].trim()}`).join("\n");
   // Required debriefs go first so a long comment can't push them off the form.
   parts.push(notes(isU));
