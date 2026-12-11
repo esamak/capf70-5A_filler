@@ -166,7 +166,8 @@ dialog.ask .choices{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
       <label class="f">Date of evaluation<input type="date" data-k="date"></label>
       <label class="f">Member's name<input type="text" data-k="memberName" autocomplete="off" placeholder="Last, First M."></label>
       <label class="f">CAP ID<input type="text" data-k="capId" inputmode="numeric" autocomplete="off"></label>
-      <label class="f">Aircraft make and model<input type="text" data-k="aircraft" placeholder="e.g. Cessna 182T" list="aclist"></label>
+      <label class="f">Aircraft make and model<select id="acSelect"><option value="">Select aircraft…</option><option>Cessna 172</option><option>Cessna 172 G1000</option><option>Cessna 182</option><option>Cessna 182T G1000</option><option>Cessna T182</option><option>Cessna T182 G1000</option><option>Cessna 206</option><option>Cessna T206</option><option>Cessna T206 G1000</option><option>GippsAero GA8</option><option value="__other">Other…</option></select></label>
+      <label class="f" id="acOtherRow" style="display:none">Other aircraft make and model<input type="text" id="acOther" autocomplete="off" placeholder="e.g. Cessna 182 GTN"></label>
       <label class="f">Airplane class
         <select data-k="airplaneClass">
           <option value="ASEL">ASEL – single-engine land</option>
@@ -177,7 +178,6 @@ dialog.ask .choices{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
       </label>
       <label class="f">Sortie flight time<input type="text" data-k="sortieTime" inputmode="decimal" placeholder="e.g. 1.3"></label>
     </div>
-    <datalist id="aclist"><option>Cessna 172</option><option>Cessna 172 G1000</option><option>Cessna 182</option><option>Cessna 182T G1000</option><option>Cessna T182</option><option>Cessna T182 G1000</option><option>Cessna 206</option><option>Cessna T206</option><option>Cessna T206 G1000</option><option>GippsAero GA8</option></datalist>
   </div>
 
   <div class="card">
@@ -5879,7 +5879,24 @@ $("#newBtn").onclick = () => {
   S = Object.assign(blank(), keep); init(); save(); show("info"); toast("New evaluation started");
 };
 
+// Aircraft: a dropdown of the usual CAP aircraft, or "Other…" with a text box.
+function bindAircraft() {
+  const sel = $("#acSelect"), other = $("#acOther"), row = $("#acOtherRow");
+  const listed = [...sel.options].some(o => o.value && o.value !== "__other" && o.value === S.aircraft);
+  sel.value = listed ? S.aircraft : S.aircraft ? "__other" : "";
+  other.value = listed ? "" : S.aircraft;
+  row.style.display = sel.value === "__other" ? "" : "none";
+  sel.onchange = () => {
+    const isOther = sel.value === "__other";
+    row.style.display = isOther ? "" : "none";
+    S.aircraft = isOther ? other.value : sel.value;
+    save();
+    if (isOther) other.focus();
+  };
+  other.oninput = () => { S.aircraft = other.value; save(); };
+}
 function init() {
+  bindAircraft();
   bindFields(); renderEndo(); renderTasks(); refreshCounts();
   Object.values(pads).forEach(p => { const ctx = p.cv.getContext("2d"); ctx.clearRect(0, 0, p.cv.width, p.cv.height); });
   sizeSigs();
